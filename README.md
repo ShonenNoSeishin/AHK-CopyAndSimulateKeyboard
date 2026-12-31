@@ -1,61 +1,96 @@
 <a href="https://www.buymeacoffee.com/thibaut_watrisse" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="41" width="174"></a>
 
-# AHK-CopyAndSimulateKeyboard
-Tool that can help to paste clipboard in PVE VMs or remote desktop that can't copy paste
+# CopyAndSimulateKeyboard
 
--
+**[Français](#français) · [English](#english)**
 
-Outil qui peut aider à coller le presse-papier dans les VMs PVE ou les bureaux à distance qui ne peuvent pas copier-coller
+## Français
 
-# Supported OS
+Tape au clavier le contenu du presse-papiers, dans les VM (Proxmox VE…), consoles et bureaux à distance où le copier-coller ne fonctionne pas.
 
-This tool is only for Windows hosts
+### Utilisation
 
--
+1. Lancez `CopyAndSimulateKeyboard.exe` (Windows 10 1903+ ou 11, rien à installer). Une icône apparaît près de l'horloge.
+2. Choisissez le clavier **de la machine cible** : clic droit sur l'icône.
+3. Copiez du texte, cliquez dans la machine cible, pressez **Ctrl+Maj+V**.
 
-Ce programme ne peut tourner que sur Windows
+**Échap** arrête la frappe. Changer de fenêtre l'arrête aussi.
 
-# Description
+Vous ne connaissez pas la disposition de la cible ? Menu **Détecter la disposition de la cible** : l'outil tape quatre caractères et vous indiquez ce qui s'affiche.
 
-On PVE VMs or with some remote desktops, copy-paste doesn't work by default. 
-To compensate for this, I've made two ahk programs that I've converted into exe files. These programs allow you to simulate writing what's in the clipboard using the keyboard. Once the exe file is executed, a background process is launched (until it is killed or until the machine is restarted) and it simulates the keyboard writing of what's in the clipboard using the command combination ctrl + shift + v. 
-The azerty program is designed for pasting into a machine configured for azerty, and the qwerty program is designed for qwerty machines (it translates directly when simulating writing).
-There's also a StopDaemons.bat file that makes it easy to close the two background processes.
+### Réglages
 
--
+| Réglage | Rôle |
+|---|---|
+| Raccourci | `Ctrl+Maj+V` par défaut ; `Ctrl+Alt+V` prend le relais s'il est déjà pris. Tant que l'outil est actif, le raccourci ne parvient plus aux autres programmes : utilisez **Pause** au besoin. |
+| Clavier de la cible | Belge, français (cible Windows ou Linux), américain, britannique |
+| Mode d'envoi | **Touches physiques** pour les VM, consoles et RDP. **Caractères** pour les applications Windows ordinaires : tout Unicode, sans tenir compte de la disposition. |
+| Vitesse | Passez à **Lente** si des caractères manquent |
+| Confirmation | Demandée si le texte contient des retours à la ligne, dépasse 500 caractères ou contient des caractères impossibles à taper |
+| Par application | Disposition, mode et vitesse propres à un programme, par exemple `mstsc.exe` |
 
-Sur les VMs du PVE ou avec certains remote desktop, le copier-coller ne fonctionne pas par défaut. 
-Pour pallier à cela, j’ai fait deux  programmes ahk que j’ai converti en fichiers exe. Ces programmes permettent de simuler l’écriture au clavier de ce qui se trouve dans le presse papier. Une fois le fichier exe exécuté, un processus en arrière-plan se lance (jusqu’à ce qu’il soit kill ou jusqu’au redémarrage de la machine) et il permet de simuler l’écriture au clavier de ce qu’il y a dans le presse papier en utilisant la combinaison de commandes ctrl + shift + v. 
-Le programme azerty est fait pour coller dans une machine configurée en azerty et le programme qwerty est fait pour les machines en qwerty (il fait directement la traduction lors de la simulation d’écriture).
-Il y a également un fichier StopDaemons.bat qui permet de facilement fermer les deux processus d’arrière-plan.
+### En cas de problème
 
-# Compilation
+- **Mauvais caractères** : la disposition choisie n'est pas celle de la cible. Relancez la détection. Dans Proxmox, laissez l'option *Keyboard Layout* de la VM sur *Default*.
+- **Caractères manquants** : choisissez la vitesse Lente.
+- **Touche Ctrl ou Maj bloquée dans la cible** : menu **Débloquer le clavier de la cible**.
+- **Rien ne s'écrit dans une fenêtre administrateur** : lancez aussi l'outil en administrateur.
+- **Avertissement SmartScreen ou antivirus** : l'exe n'est pas signé. Vous pouvez le compiler vous-même.
 
-I used the ahk2Exe tool to compile my ahk programs into .exe files. 
-The Paste-AZERTY-BE.ahk program is compiled in 32-bit V1.1 (it didn't work properly in 64-bit V2) and the Paste-QWERTY.ahk program is compiled in 64-bit V2.
-Given the 32-bit V1 compilation, antivirus software may not like the Paste-AZERTY-BE executable, but as you can see from the code, it's benign.
+### Confidentialité
 
--
+Le presse-papiers est lu uniquement quand vous pressez le raccourci. Il n'est ni modifié, ni affiché, ni enregistré, ni envoyé sur le réseau. Les réglages sont dans `%APPDATA%\CopyAndSimulateKeyboard\settings.ini`.
 
-J'ai utilisé l'outil ahk2Exe pour compiler mes programmes ahk en fichiers .exe. 
-Le programme Paste-AZERTY-BE.ahk est compilé en V1.1 en 32 bits (ça ne fonctionnait pas correctement en V2 64bits) et le programme Paste-QWERTY.ahk est compilé en V2 64bits.
-Etant donné la compilation en V1 32bits, il se peut que les antivirus n'apprécient pas l'exécutable Paste-AZERTY-BE mais comme vous pouvez le voir au niveau du code, il est bénin.
+### Depuis la version 1
 
-# Limitations
+Fermez `Paste-QWERTY.exe` et `Paste-AZERTY-BE.exe` s'ils tournent encore : cette application les remplace tous les deux, ainsi que `StopDaemons.bat`.
 
-For Paste-QWERTY program, there are two common caracters that aren't currently supported : "[" and "{". I'm currently working on it.
+## English
 
--
+Types the clipboard on the keyboard, into VMs (Proxmox VE…), consoles and remote desktops where copy-paste does not work.
 
-Pour le programme Paste-QWERTY, il y a deux caractères courants qui ne sont pas pris en charge actuellement : « [ » et « { ». J'y travaille actuellement.
+### Usage
 
-# Notes
+1. Run `CopyAndSimulateKeyboard.exe` (Windows 10 1903+ or 11, nothing to install). An icon appears near the clock.
+2. Choose the **target machine's** keyboard: right-click the icon.
+3. Copy some text, click into the target machine, press **Ctrl+Shift+V**.
 
-- The AZERTY script is made to copy from FR-BE keyboard to FR-BE keyboard and the QWERTY script is made to copy from FR-BE keyboard to EN US keyboard.
-- It's possible that the script create some bugs with your keyboard native macro so I advise you to close the daemon by executing the .bat file when you don't use these features
+**Esc** stops typing. So does switching to another window.
 
--
+Not sure about the target's layout? Use **Detect the target's layout**: the tool types four characters and you pick what is displayed.
 
-- Le script AZERTY permet de copier un clavier FR-BE vers un clavier FR-BE et le script QWERTY permet de copier un clavier FR-BE vers un clavier EN US.
-- Il est possible que le script crée des bugs avec les macros natives de votre clavier, je vous conseille donc de fermer le processus d'arrière plan en exécutant le fichier ".bat" lorsque vous n'utilisez pas ces fonctionnalités.
-  
+### Settings
+
+| Setting | Purpose |
+|---|---|
+| Hotkey | `Ctrl+Shift+V` by default; `Ctrl+Alt+V` takes over if it is already in use. While the tool is active, other programs no longer receive the hotkey: use **Pause** if needed. |
+| Target keyboard | Belgian, French (Windows or Linux target), US, UK |
+| Sending mode | **Physical keys** for VMs, consoles and RDP. **Characters** for ordinary Windows applications: all of Unicode, whatever the layout. |
+| Speed | Choose **Slow** if characters are missing |
+| Confirmation | Asked if the text contains line breaks, exceeds 500 characters or contains characters that cannot be typed |
+| Per application | Layout, mode and speed for one program, for example `mstsc.exe` |
+
+### Troubleshooting
+
+- **Wrong characters**: the chosen layout is not the target's. Run the detection again. In Proxmox, leave the VM's *Keyboard Layout* option on *Default*.
+- **Missing characters**: choose the Slow speed.
+- **Ctrl or Shift stuck in the target**: use **Unlock the target's keyboard**.
+- **Nothing is typed into an administrator window**: run the tool as administrator too.
+- **SmartScreen or antivirus warning**: the exe is not signed. You can build it yourself.
+
+### Privacy
+
+The clipboard is read only when you press the hotkey. It is never modified, displayed, stored or sent over the network. Settings are in `%APPDATA%\CopyAndSimulateKeyboard\settings.ini`.
+
+### Coming from version 1
+
+Close `Paste-QWERTY.exe` and `Paste-AZERTY-BE.exe` if they are still running: this application replaces both, and `StopDaemons.bat`.
+
+## Compilation / Build
+
+[.NET SDK 8+](https://dotnet.microsoft.com/download), Windows ou/or Linux :
+
+```
+dotnet test tests/Tests.csproj
+dotnet build src/App/CopyAndSimulateKeyboard.csproj -c Release -o dist
+```
