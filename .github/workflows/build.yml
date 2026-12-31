@@ -1,0 +1,36 @@
+name: build
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      # On Windows this also compares the layout tables with Microsoft's own keyboard layouts.
+      - run: dotnet test tests/Tests.csproj
+      - run: dotnet build src/App/CopyAndSimulateKeyboard.csproj -c Release -o dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CopyAndSimulateKeyboard
+          path: dist/CopyAndSimulateKeyboard.exe
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CopyAndSimulateKeyboard
+      - run: gh release create "$GITHUB_REF_NAME" CopyAndSimulateKeyboard.exe --generate-notes --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
